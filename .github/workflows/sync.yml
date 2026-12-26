@@ -5,57 +5,28 @@ on:
     - cron: '0 */6 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: roothide-sync
+
 jobs:
   sync:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          submodules: recursive
 
       - name: Configure git
         run: |
           git config --global user.name "$GITHUB_ACTOR"
           git config --global user.email "$GITHUB_ACTOR@users.noreply.github.com"
 
-      - name: Merge upstream changes
-        run: |
-          set -e
-          set -x
-
-          # Add upstream remote (roothide's fork)
-          git remote add upstream https://github.com/roothide/theos.git
-          
-          # Fetch latest changes
-          git fetch upstream
-          git checkout main
-          
-          # Attempt merge
-          if ! git merge upstream/master --no-edit; then
-            echo "::warning::Merge conflict detected. Manual intervention required."
-            git merge --abort
-            exit 1
-          fi
-
-      - name: Update submodules
-        run: |
-          set -e
-          set -x
-
-          # Update all submodules to their latest remote versions
-          git submodule update --remote --merge
-          
-          # Check if there are any submodule changes
-          if git diff --cached --quiet; then
-            echo "No submodule updates"
-          else
-            git add .
-            git commit -m "chore: update submodules to latest versions"
-          fi
+      - name: Merge RootHide changes
+        run: .github/scripts/roothide-sync.sh
 
       - name: Push changes
-        run: |
-          git push origin main
-          
+        run: git push origin main
