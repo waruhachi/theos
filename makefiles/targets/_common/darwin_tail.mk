@@ -20,7 +20,8 @@ TARGET_PRIVATE_FRAMEWORK_INCLUDE_PATH ?= $(ISYSROOT)/System/Library/PrivateFrame
 # if the toolchain is capable of using clang modules, define the flags that enable modules
 ifeq ($(_THEOS_DARWIN_CAN_USE_MODULES),$(_THEOS_TRUE))
 	MODULESFLAGS := -fmodules -fcxx-modules -fmodule-name=$(THEOS_CURRENT_INSTANCE) -fbuild-session-file=$(_THEOS_BUILD_SESSION_FILE) \
-		-fmodules-prune-after=345600 -fmodules-prune-interval=86400 -fmodules-validate-once-per-build-session
+		-fmodules-prune-after=345600 -fmodules-prune-interval=86400 -fmodules-validate-once-per-build-session \
+		-fmodules-ignore-macro=THEOS_INSTANCE_NAME
 endif
 
 ifneq ($(_THEOS_DARWIN_STABLE_SWIFT_VERSION),)
