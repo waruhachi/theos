@@ -35,6 +35,11 @@
 
 #include <sys/cdefs.h>
 
+// SDKs before iOS 15 don't define this.
+#ifndef __kernel_ptr_semantics
+#define __kernel_ptr_semantics
+#endif
+
 #include <mach/message.h>
 #include <mach/vm_types.h>
 

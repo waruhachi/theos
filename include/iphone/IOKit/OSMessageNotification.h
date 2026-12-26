@@ -40,6 +40,12 @@ extern "C" {
 #endif
 
 #include <mach/mach_types.h>
+
+// SDKs before iOS 15 don't define this.
+#ifndef __kernel_ptr_semantics
+#define __kernel_ptr_semantics
+#endif
+
 #include <device/device_types.h>
 #include <IOKit/IOReturn.h>
 
